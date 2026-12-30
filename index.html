@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>闪电为什么有3万度？亲手劈一次</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#070b16;--panel:#0e1626;--line:#1e2c47;--txt:#e8eef9;--mut:#8fa3c4;--acc:#ffd34d;--acc2:#5ec8ff;--hot:#ff5a3c}
+  body{background:radial-gradient(120% 60% at 50% 0%,#12203d 0%,var(--bg) 55%);color:var(--txt);
+       font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;padding:20px 16px 40px}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:26px;line-height:1.35;letter-spacing:.5px}
+  h1 .n{color:var(--acc)}
+  .sub{color:var(--mut);font-size:14px;margin:8px 0 18px;line-height:1.6}
+  .card{background:linear-gradient(180deg,#101b30,#0b1322);border:1px solid var(--line);border-radius:16px;
+        padding:16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card h2{font-size:15px;margin-bottom:4px}
+  .card .hint{color:var(--mut);font-size:12.5px;line-height:1.6;margin-bottom:12px}
+  canvas{display:block;width:100%;border-radius:12px;background:linear-gradient(180deg,#0a1224 0%,#0d1830 70%,#0a0f1c 100%)}
+  .readout{display:flex;justify-content:space-between;align-items:baseline;margin:12px 2px 6px;font-size:13px;color:var(--mut)}
+  .readout b{font-size:20px;color:var(--acc2);font-variant-numeric:tabular-nums}
+  .readout .warn{color:var(--hot);font-weight:700}
+  input[type=range]{width:100%;height:34px;appearance:none;-webkit-appearance:none;background:transparent}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;
+    background:linear-gradient(90deg,#23406e,#5ec8ff 55%,#ffd34d 82%,#ff5a3c)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;
+    background:#fff;border:3px solid var(--acc);box-shadow:0 0 14px rgba(255,211,77,.7);cursor:pointer}
+  input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#23406e,#5ec8ff 55%,#ffd34d 82%,#ff5a3c)}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--acc);cursor:pointer}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;
+       background:linear-gradient(90deg,#ffb62e,#ffd34d);color:#231a00;transition:transform .08s}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.35}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500;font-size:14px;padding:11px}
+  .stage{font-size:13px;color:var(--acc);min-height:20px;text-align:center;margin-top:10px;letter-spacing:.5px}
+  /* 温度对照 */
+  .temp-num{font-size:44px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.1}
+  .temp-num small{font-size:18px;color:var(--mut);font-weight:500}
+  .bar-row{margin-top:12px}
+  .bar-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+  .bar{height:14px;border-radius:7px;background:#16233c;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:7px;transition:width 1.1s cubic-bezier(.2,.9,.25,1)}
+  .bar .bolt{background:linear-gradient(90deg,#ffd34d,#ff5a3c)}
+  .bar .sun{background:linear-gradient(90deg,#ff9a3c,#ffc46b)}
+  .verdict{font-size:14px;line-height:1.7;margin-top:12px;color:var(--txt)}
+  .verdict b{color:var(--acc)}
+  /* 距离小测 */
+  .dist-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .dist-btns button{padding:11px 0;border-radius:10px;border:1px solid var(--line);background:#101b30;color:var(--txt);
+                    font-size:14px;cursor:pointer}
+  .dist-btns button.on{border-color:var(--acc);color:var(--acc);background:#1a2438}
+  .thunder{font-size:14px;line-height:1.8;color:var(--mut);min-height:52px}
+  .thunder b{color:var(--acc2)}
+  .flash-count{font-size:34px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
+  .summary{font-size:15px;line-height:1.9}
+  .summary b{color:var(--acc)}
+  .foot{color:#5b6f92;font-size:12px;text-align:center;line-height:1.7;margin-top:6px}
+  .shake{animation:shk .35s}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>闪电为什么有<span class="n">3万度</span>？<br>亲手劈一次就懂了</h1>
+  <p class="sub">太阳表面才 5,500°C，一道闪电却能瞬间烧到 30,000°C。别背结论——拖动滑杆，亲手把云层电荷攒满，看它怎么劈下来。</p>
+
+  <!-- ① 电荷积累 + 放电 -->
+  <section class="card" id="lab">
+    <h2>① 攒电荷：云层里的电场有多强？</h2>
+    <p class="hint">雷暴云里冰晶碰撞，把正负电荷分开：云顶带正电、云底带负电。拖动滑杆积累电荷，电场强度实时变化。空气的击穿阈值约 3,000 kV/m——超过它，空气就被电离成导电通道。</p>
+    <canvas id="sky" width="520" height="340"></canvas>
+    <div class="readout"><span>电场强度</span><span><b id="efield">0</b> kV/m <span id="ewarn"></span></span></div>
+    <input type="range" id="charge" min="0" max="100" value="0" aria-label="云层电荷积累">
+    <div class="readout" style="margin-top:0"><span>电荷积累</span><span id="chargePct">0%</span></div>
+    <button class="btn" id="strike" disabled>⚡ 还没攒够，继续拖</button>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <!-- ② 温度对照 -->
+  <section class="card">
+    <h2>② 回击瞬间：通道温度</h2>
+    <p class="hint">先导接通地面后，电流以约 1/3 光速冲回云层（回击），在微秒内把空气通道加热到极致。</p>
+    <div class="temp-num"><span id="temp">—</span> <small>°C</small></div>
+    <div class="bar-row">
+      <div class="bar-label"><span>⚡ 闪电通道</span><span>30,000°C</span></div>
+      <div class="bar"><i class="bolt" id="barBolt"></i></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label"><span>☀️ 太阳表面</span><span>5,500°C</span></div>
+      <div class="bar"><i class="sun" id="barSun"></i></div>
+    </div>
+    <p class="verdict" id="verdict">先劈一道闪电，看看温度计能飙到哪。</p>
+  </section>
+
+  <!-- ③ 雷声延迟小测 -->
+  <section class="card">
+    <h2>③ 你站多远才安全？</h2>
+    <p class="hint">闪电的光几乎瞬间到达，雷声却以约 340 m/s 慢慢爬。选一个距离，劈下去，数一数雷声晚到几秒。</p>
+    <div class="dist-btns" id="distBtns">
+      <button data-d="340">340 米</button>
+      <button data-d="1000" class="on">1 公里</button>
+      <button data-d="3000">3 公里</button>
+      <button data-d="10000">10 公里</button>
+    </div>
+    <button class="btn ghost" id="thunderBtn">劈一道，开始计时</button>
+    <div style="text-align:center;margin:12px 0 4px"><span class="flash-count" id="count">·</span></div>
+    <p class="thunder" id="thunderTxt">记住口诀：<b>闪电后数秒，3 秒 ≈ 1 公里</b>。间隔小于 10 秒（约 3 公里内），就该进室内了。</p>
+  </section>
+
+  <!-- 结尾 -->
+  <section class="card">
+    <h2>一句话记住</h2>
+    <p class="summary">闪电 3 万度不是「烧」出来的，是<b>电场击穿空气</b>后，巨大电流在微秒内<b>把空气通道瞬间加热</b>——能量密度极高、时间极短，所以温度能冲到太阳表面的 <b>5 倍多</b>，但只维持一瞬间。</p>
+    <button class="btn" id="share" style="margin-top:14px">复制分享文案</button>
+    <div class="stage" id="shareTip"></div>
+  </section>
+
+  <p class="foot">数值口径：闪电通道约 30,000°C、太阳表面约 5,500°C、空气击穿场强约 3,000 kV/m、声速约 340 m/s，均为科普常用量级。</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height;
+  var chargeEl=document.getElementById('charge'),efEl=document.getElementById('efield'),
+      warnEl=document.getElementById('ewarn'),pctEl=document.getElementById('chargePct'),
+      btn=document.getElementById('strike'),stageEl=document.getElementById('stage');
+  var THRESH=3000; // kV/m 空气击穿阈值
+  var animating=false, struck=false;
+
+  function efield(){ // 滑杆0-100 → 0-4200 kV/m，非线性更真实
+    var v=+chargeEl.value/100; return Math.round(4200*Math.pow(v,1.35));
+  }
+  function cloudY(){return 78;}
+  function groundY(){return H-34;}
+
+  function drawSky(bolt,glow){
+    ctx.clearRect(0,0,W,H);
+    // 星点/雨丝背景
+    ctx.fillStyle='rgba(140,170,220,.35)';
+    for(var i=0;i<40;i++){var x=(i*97)%W,y=(i*53)%(H-60);ctx.fillRect(x,y,1.6,1.6);}
+    // 云层
+    var v=+chargeEl.value/100;
+    for(var c=0;c<7;c++){
+      var cx=60+c*68,cy=cloudY()-((c%2)*14),r=44+((c*13)%22);
+      var g=ctx.createRadialGradient(cx,cy-10,6,cx,cy,r);
+      var dark=Math.round(52-26*v);
+      g.addColorStop(0,'rgb('+(dark+26)+','+(dark+34)+','+(dark+58)+')');
+      g.addColorStop(1,'rgba(16,24,42,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+    }
+    // 电荷符号：云底负电，密度随滑杆
+    ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+    var n=Math.floor(v*16);
+    for(var k=0;k<n;k++){
+      var px=40+((k*67)%(W-80)),py=cloudY()+26+((k*29)%16);
+      ctx.fillStyle='rgba(94,200,255,.9)';ctx.fillText('−',px,py);
+    }
+    var np=Math.floor(v*10);
+    for(var k2=0;k2<np;k2++){
+      var qx=50+((k2*83)%(W-100)),qy=cloudY()-34-((k2*17)%14);
+      ctx.fillStyle='rgba(255,211,77,.85)';ctx.fillText('+',qx,qy);
+    }
+    // 地面
+    ctx.fillStyle='#0c1526';ctx.fillRect(0,groundY(),W,H-groundY());
+    ctx.strokeStyle='#24365a';ctx.beginPath();ctx.moveTo(0,groundY());ctx.lineTo(W,groundY());ctx.stroke();
+    // 地面感应正电
+    if(v>0.25){ctx.fillStyle='rgba(255,211,77,.8)';
+      for(var m=0;m<Math.floor(v*12);m++){ctx.fillText('+',36+((m*79)%(W-72)),groundY()+20);}}
+    // 闪电通道
+    if(bolt&&bolt.length>1){
+      ctx.save();
+      ctx.lineJoin='round';ctx.lineCap='round';
+      if(glow){ctx.shadowColor='rgba(255,220,120,.95)';ctx.shadowBlur=26;}
+      ctx.strokeStyle=glow?'#fff6d8':'rgba(180,210,255,.85)';
+      ctx.lineWidth=glow?4.2:2.2;
+      ctx.beginPath();ctx.moveTo(bolt[0][0],bolt[0][1]);
+      for(var s=1;s<bolt.length;s++)ctx.lineTo(bolt[s][0],bolt[s][1]);
+      ctx.stroke();
+      // 分叉
+      ctx.lineWidth=1.4;ctx.strokeStyle=glow?'rgba(255,240,190,.8)':'rgba(160,195,255,.5)';
+      bolt.branches&&bolt.branches.forEach(function(br){
+        ctx.beginPath();ctx.moveTo(br[0][0],br[0][1]);
+        for(var s2=1;s2<br.length;s2++)ctx.lineTo(br[s2][0],br[s2][1]);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+  }
+
+  function makeBolt(){
+    var pts=[],x=W/2+(Math.random()*120-60),y=cloudY()+34;
+    pts.push([x,y]);
+    while(y<groundY()-6){
+      y+=14+Math.random()*20;
+      x+=(Math.random()*56-28);
+      x=Math.max(30,Math.min(W-30,x));
+      pts.push([x,Math.min(y,groundY())]);
+    }
+    pts.branches=[];
+    for(var b=0;b<3;b++){
+      var idx=2+Math.floor(Math.random()*(pts.length-4));
+      var br=[pts[idx]],bx=pts[idx][0],by=pts[idx][1];
+      var dir=Math.random()<0.5?-1:1;
+      for(var s=0;s<4;s++){bx+=dir*(10+Math.random()*22);by+=10+Math.random()*16;br.push([bx,by]);}
+      pts.branches.push(br);
+    }
+    return pts;
+  }
+
+  function refresh(){
+    var e=efield();
+    efEl.textContent=e.toLocaleString();
+    pctEl.textContent=chargeEl.value+'%';
+    if(e>=THRESH){
+      warnEl.textContent='⚠ 已超击穿阈值';warnEl.className='warn';
+      btn.disabled=animating;btn.textContent='⚡ 劈下去！';
+    }else{
+      warnEl.textContent='（阈值 3,000）';warnEl.className='';
+      btn.disabled=true;btn.textContent='⚡ 还没攒够，继续拖';
+    }
+    if(!animating)drawSky(null,false);
+  }
+  chargeEl.addEventListener('input',refresh);
+
+  function setTemp(target){
+    var el=document.getElementById('temp'),t0=null;
+    function step(ts){
+      if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/900);
+      var val=Math.round(target*(1-Math.pow(1-p,3)));
+      el.textContent=val.toLocaleString();
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    document.getElementById('barBolt').style.width='100%';
+    document.getElementById('barSun').style.width=(5500/30000*100)+'%';
+    document.getElementById('verdict').innerHTML=
+      '回击电流瞬间加热空气通道到 <b>30,000°C</b>，是太阳表面 5,500°C 的 <b>5 倍多</b>——但只维持几十微秒，所以「烫」得惊人，总能量却有限。';
+  }
+
+  btn.addEventListener('click',function(){
+    if(animating||efield()<THRESH)return;
+    animating=true;btn.disabled=true;
+    var bolt=makeBolt(),total=bolt.length,shown=1;
+    stageEl.textContent='阶梯先导：负电荷一节节向下探路…';
+    var iv=setInterval(function(){ // 阶梯先导逐段生长
+      shown++;
+      drawSky(bolt.slice(0,shown),false);
+      if(shown>=total){
+        clearInterval(iv);
+        stageEl.textContent='接通！回击——电流以约 1/3 光速冲回云层 ⚡';
+        var flashes=0;
+        var fv=setInterval(function(){ // 回击闪烁
+          drawSky(bolt,flashes%2===0);
+          if(flashes===0){
+            document.getElementById('lab').classList.remove('shake');
+            void document.getElementById('lab').offsetWidth;
+            document.getElementById('lab').classList.add('shake');
+            setTemp(30000);
+          }
+          flashes++;
+          if(flashes>6){
+            clearInterval(fv);
+            drawSky(bolt,true);
+            stageEl.textContent='通道冷却，电荷重新积累——再拖一次试试。';
+            chargeEl.value=18;animating=false;struck=true;refresh();
+            drawSky(bolt,true);
+          }
+        },95);
+      }
+    },70);
+  });
+
+  // ③ 雷声延迟
+  var dist=1000,timer=null;
+  var distBtns=document.getElementById('distBtns');
+  distBtns.addEventListener('click',function(e){
+    if(e.target.tagName!=='BUTTON')return;
+    [].forEach.call(distBtns.children,function(b){b.classList.remove('on')});
+    e.target.classList.add('on');dist=+e.target.dataset.d;
+  });
+  document.getElementById('thunderBtn').addEventListener('click',function(){
+    if(timer)return;
+    var countEl=document.getElementById('count'),txt=document.getElementById('thunderTxt');
+    var delay=dist/340; // 秒
+    var label=dist>=1000?(dist/1000)+' 公里':dist+' 米';
+    txt.innerHTML='⚡ 闪电已劈下（距离 '+label+'）…雷声还在路上，数一数：';
+    var t0=Date.now();
+    timer=setInterval(function(){
+      var s=(Date.now()-t0)/1000;
+      if(s>=delay){
+        clearInterval(timer);timer=null;
+        countEl.textContent=delay.toFixed(1)+' 秒';
+        var safe=dist>=3000?'这个距离相对安全，但雷暴天仍建议进室内。':
+                 dist>=1000?'间隔约 3 秒≈1 公里——已经很近了，立刻进室内。':
+                 '几乎同时听到——闪电就在头顶附近，马上找建筑物躲避！';
+        txt.innerHTML='💥 雷声到了！光几乎瞬间到达，声音走了 <b>'+delay.toFixed(1)+' 秒</b>（'+label+' ÷ 340 m/s）。'+safe+'<br>口诀：<b>3 秒 ≈ 1 公里</b>。';
+      }else{
+        countEl.textContent=s.toFixed(1)+' …';
+      }
+    },50);
+  });
+
+  // 分享
+  document.getElementById('share').addEventListener('click',function(){
+    var text='闪电为什么有3万度？太阳表面才5500°C。我亲手拖电荷劈了一道：电场超3000kV/m击穿空气，回击电流微秒内把通道加热到30000°C。还有个口诀：闪电后3秒≈1公里。你也来劈一次👇';
+    var tip=document.getElementById('shareTip');
+    function done(){tip.textContent='已复制，去粘贴分享吧 ✓';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+      ta.select();try{document.execCommand('copy');done();}catch(e){tip.textContent=text;}
+      document.body.removeChild(ta);
+    }
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
